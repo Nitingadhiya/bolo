@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+
+import '../core/l10n/content.dart';
+import '../core/l10n/language.dart';
+import '../core/painters/game_painters.dart';
+import 'color_splash/color_splash_screen.dart';
+import 'count_fruits/count_fruits_screen.dart';
+import 'mini_game.dart';
+import 'shape_sorter/shape_sorter_screen.dart';
+
+/// The games on the home screen, in order. To add a game, add its folder
+/// under games/ and one entry here.
+final List<MiniGame> gameRegistry = [
+  MiniGame(
+    id: colorSplashId,
+    title: 'Color Splash',
+    skill: const Phrase(gu: Say('રંગ', 'rang'), hi: Say('रंग', 'rang'), en: Say('Colours', 'Colours')),
+    tileColor: const Color(0xFFFFE1DB),
+    tileEdge: const Color(0xFFF5C3B8),
+    tileInk: const Color(0xFF7A3B2E),
+    art: () => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final c in [gameColors[0], gameColors[1]])
+          SizedBox(width: 44, height: 110, child: CustomPaint(painter: BalloonPainter(Color(c.argb), Color(c.dark)))),
+      ],
+    ),
+    builder: (_) => const ColorSplashScreen(),
+  ),
+  MiniGame(
+    id: shapeSorterId,
+    title: 'Shape Sorter',
+    skill: const Phrase(gu: Say('આકાર', 'aakaar'), hi: Say('आकार', 'aakaar'), en: Say('Shapes', 'Shapes')),
+    tileColor: const Color(0xFFDCEAFF),
+    tileEdge: const Color(0xFFBCD3F5),
+    tileInk: const Color(0xFF2C4F86),
+    art: () => SizedBox(
+      width: 100,
+      height: 90,
+      child: Stack(
+        children: [
+          const Positioned(
+            left: 0,
+            top: 0,
+            width: 46,
+            height: 46,
+            child: CustomPaint(painter: ShapePainter(ShapeKind.circle, ShapeStyle.solid)),
+          ),
+          const Positioned(
+            right: 0,
+            top: 0,
+            width: 46,
+            height: 46,
+            child: CustomPaint(painter: ShapePainter(ShapeKind.square, ShapeStyle.solid)),
+          ),
+          const Positioned(
+            left: 26,
+            bottom: 0,
+            width: 48,
+            height: 48,
+            child: CustomPaint(painter: ShapePainter(ShapeKind.triangle, ShapeStyle.solid)),
+          ),
+        ],
+      ),
+    ),
+    builder: (_) => const ShapeSorterScreen(),
+  ),
+  MiniGame(
+    id: countFruitsId,
+    title: 'Count the Fruits',
+    skill: const Phrase(gu: Say('ગણતરી', 'ganatri'), hi: Say('गिनती', 'ginti'), en: Say('Counting', 'Counting')),
+    tileColor: const Color(0xFFDDF3D8),
+    tileEdge: const Color(0xFFBEE2B6),
+    tileInk: const Color(0xFF2F6B2A),
+    art: () => const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(width: 50, height: 54, child: CustomPaint(painter: FruitPainter(FruitKind.mango))),
+        SizedBox(width: 50, height: 54, child: CustomPaint(painter: FruitPainter(FruitKind.banana))),
+      ],
+    ),
+    builder: (_) => const CountFruitsScreen(),
+  ),
+];
+
+/// How many games the full Family Pass adds (12 in the game plan).
+const lockedGameCount = 9;
