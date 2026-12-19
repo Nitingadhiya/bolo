@@ -6,9 +6,12 @@ enum MithuMood { idle, happy, oops, sleepy }
 
 /// Mithu the rose-ringed parakeet, drawn on a 90 x 90 grid.
 class MithuPainter extends CustomPainter {
-  const MithuPainter(this.mood);
+  const MithuPainter(this.mood, {this.hat = -1});
 
   final MithuMood mood;
+
+  /// Index into `hats`, or -1 for none.
+  final int hat;
 
   static const _green = Color(0xFF5CC08A);
   static const _wing = Color(0xFF3E9B52);
@@ -135,9 +138,90 @@ class MithuPainter extends CustomPainter {
           canvas.drawLine(const Offset(41, 20), const Offset(51, 21), stroke..strokeWidth = 2.6);
         }
     }
+    _paintHat(canvas);
     canvas.restore();
   }
 
+  void _paintHat(Canvas canvas) {
+    final p = Paint()..style = PaintingStyle.fill;
+    switch (hat) {
+      case 0: // party hat
+        canvas.drawPath(
+          Path()
+            ..moveTo(34, 17)
+            ..lineTo(54, 15)
+            ..lineTo(42, -4)
+            ..close(),
+          p..color = const Color(0xFF4C8DF6),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(38.5, 10)
+            ..lineTo(49.5, 9)
+            ..lineTo(47, 5)
+            ..lineTo(40.5, 5.5)
+            ..close(),
+          p..color = _gold,
+        );
+        canvas.drawCircle(const Offset(42, -4), 3.5, p..color = _red);
+      case 1: // crown
+        canvas.drawPath(
+          Path()
+            ..moveTo(33, 16)
+            ..lineTo(33, 4)
+            ..lineTo(39, 10)
+            ..lineTo(45, 1)
+            ..lineTo(51, 10)
+            ..lineTo(57, 4)
+            ..lineTo(57, 16)
+            ..close(),
+          p..color = _gold,
+        );
+        canvas.drawCircle(const Offset(45, 12), 2.2, p..color = _red);
+      case 2: // flower
+        for (var i = 0; i < 5; i++) {
+          final a = i * 2 * math.pi / 5;
+          canvas.drawCircle(Offset(35 + 5 * math.cos(a), 13 + 5 * math.sin(a)), 4, p..color = const Color(0xFFFF8FC0));
+        }
+        canvas.drawCircle(const Offset(35, 13), 3, p..color = _gold);
+      case 3: // cap
+        canvas.drawPath(
+          Path()
+            ..moveTo(27, 22)
+            ..quadraticBezierTo(29, 6, 45, 6)
+            ..quadraticBezierTo(61, 6, 63, 22)
+            ..close(),
+          p..color = const Color(0xFF4C8DF6),
+        );
+        canvas.drawRRect(RRect.fromLTRBR(52, 18, 74, 23, const Radius.circular(3)), p..color = const Color(0xFF2C5FB3));
+      case 4: // pagdi
+        canvas.drawOval(const Rect.fromLTWH(26, 5, 38, 17), p..color = const Color(0xFFFF9F43));
+        canvas.drawPath(
+          Path()
+            ..moveTo(28, 15)
+            ..quadraticBezierTo(45, 4, 62, 15),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.4
+            ..color = const Color(0xFFE8862A),
+        );
+        canvas.drawCircle(const Offset(45, 9), 2.6, p..color = _red);
+      case 5: // sunglasses
+        final glass = p..color = _ink;
+        canvas.drawRRect(RRect.fromLTRBR(39, 23, 49, 31, const Radius.circular(3)), glass);
+        canvas.drawRRect(RRect.fromLTRBR(51, 23, 60, 31, const Radius.circular(3)), glass);
+        canvas.drawLine(
+          const Offset(48, 25),
+          const Offset(52, 25),
+          Paint()
+            ..color = _ink
+            ..strokeWidth = 2,
+        );
+    }
+  }
+
+  static const _gold = Color(0xFFFFC94A);
+
   @override
-  bool shouldRepaint(MithuPainter oldDelegate) => oldDelegate.mood != mood;
+  bool shouldRepaint(MithuPainter oldDelegate) => oldDelegate.mood != mood || oldDelegate.hat != hat;
 }

@@ -419,3 +419,74 @@ const stickers = <StickerDef>[
   StickerDef('ball', Icons.sports_soccer, 0xFF1F2A44, Phrase(gu: Say('દડો', 'dado'), hi: Say('गेंद', 'gend'), en: Say('ball', 'ball'))),
   StickerDef('toy', Icons.toys, 0xFFF2545B, Phrase(gu: Say('રમકડું', 'ramakdu'), hi: Say('खिलौना', 'khilauna'), en: Say('toy', 'toy'))),
 ];
+
+// ---------------------------------------------------------------------------
+// Word Hunt, Memory Match, the daily gift, Mithu's tree and break time.
+
+/// "Where is ...?" comes after the word in Gujarati and Hindi.
+const whereIs = Phrase(
+  gu: Say('ક્યાં છે?', 'kyaan chhe?', clip: 'where_is'),
+  hi: Say('कहाँ है?', 'kahaan hai?', clip: 'where_is'),
+  en: Say('Where is the', 'Where is the', clip: 'where_is'),
+);
+
+const findPairs = Phrase(
+  gu: Say('જોડી શોધો', 'Jodi shodho', clip: 'find_pairs'),
+  hi: Say('जोड़ी ढूँढो', 'Jodi dhoondho', clip: 'find_pairs'),
+  en: Say('Find the pairs', 'Find the pairs', clip: 'find_pairs'),
+);
+
+const giftForYou = Phrase(
+  gu: Say('તમારા માટે ભેટ!', 'Tamaara maate bhet!', clip: 'gift'),
+  hi: Say('तुम्हारे लिए तोहफ़ा!', 'Tumhaare liye tohfa!', clip: 'gift'),
+  en: Say('A gift for you!', 'A gift for you!', clip: 'gift'),
+);
+
+const todaysWord = Phrase(
+  gu: Say('આજનો શબ્દ', 'Aajno shabd', clip: 'todays_word'),
+  hi: Say('आज का शब्द', 'Aaj ka shabd', clip: 'todays_word'),
+  en: Say("Today's word", "Today's word", clip: 'todays_word'),
+);
+
+const newHat = Phrase(
+  gu: Say('નવી ટોપી!', 'Navi topi!', clip: 'new_hat'),
+  hi: Say('नई टोपी!', 'Nayi topi!', clip: 'new_hat'),
+  en: Say('A new hat!', 'A new hat!', clip: 'new_hat'),
+);
+
+const mithuTree = Phrase(
+  gu: Say('મીઠુનું ઝાડ', 'Mithu nu jhaad', clip: 'mithu_tree'),
+  hi: Say('मिट्ठू का पेड़', 'Mitthu ka ped', clip: 'mithu_tree'),
+  en: Say("Mithu's tree", "Mithu's tree", clip: 'mithu_tree'),
+);
+
+const mithuSleepy = Phrase(
+  gu: Say('મીઠુને ઊંઘ આવે છે. પછી રમીએ!', 'Mithu ne ungh aave chhe. Pachhi ramiye!', clip: 'sleepy'),
+  hi: Say('मिट्ठू को नींद आ रही है। बाद में खेलेंगे!', 'Mitthu ko neend aa rahi hai. Baad mein khelenge!', clip: 'sleepy'),
+  en: Say('Mithu is sleepy. Let us play later!', 'Mithu is sleepy. Let us play later!', clip: 'sleepy'),
+);
+
+class HatDef {
+  const HatDef(this.id, this.name);
+
+  final String id;
+  final String name;
+}
+
+/// Hats Mithu earns: one for every 5 rounds played.
+const hats = <HatDef>[
+  HatDef('party', 'Party hat'),
+  HatDef('crown', 'Crown'),
+  HatDef('flower', 'Flower'),
+  HatDef('cap', 'Cap'),
+  HatDef('pagdi', 'Pagdi'),
+  HatDef('shades', 'Sunglasses'),
+];
+
+const roundsPerHat = 5;
+
+/// The word of the day, the same for everyone on a given date.
+StickerDef wordOfTheDay(DateTime day) {
+  final days = DateTime.utc(day.year, day.month, day.day).difference(DateTime.utc(2026, 1, 1)).inDays;
+  return stickers[days % stickers.length];
+}

@@ -49,4 +49,9 @@ A native speaker should check every Gujarati and Hindi line before recording.
 | `new_sticker` | નવું સ્ટીકર! (Navu sticker!) | नया स्टिकर! (Naya sticker!) | A new sticker! |
 | `play_to_win` | રમો અને વધુ સ્ટીકર જીતો! (Ramo ane vadhu sticker jeeto!) | खेलो और और स्टिकर जीतो! (Khelo aur aur sticker jeeto!) | Play a game to win more stickers! |
 | `my_stickers` | મારાં સ્ટીકર (Maaraan sticker) | मेरे स्टिकर (Mere sticker) | My stickers |
+| `where_is` | ક્યાં છે? (kyaan chhe?) | कहाँ है? (kahaan hai?) | Where is the |
+| `find_pairs` | જોડી શોધો (Jodi shodho) | जोड़ी ढूँढो (Jodi dhoondho) | Find the pairs |
+| `gift` | તમારા માટે ભેટ! (Tamaara maate bhet!) | तुम्हारे लिए तोहफ़ा! (Tumhaare liye tohfa!) | A gift for you! |
+| `new_hat` | નવી ટોપી! (Navi topi!) | नई टोपी! (Nayi topi!) | A new hat! |
+| `sleepy` | મીઠુને ઊંઘ આવે છે. પછી રમીએ! (Mithu ne ungh aave chhe. Pachhi ramiye!) | मिट्ठू को नींद आ रही है। बाद में खेलेंगे! (Mitthu ko neend aa rahi hai. Baad mein khelenge!) | Mithu is sleepy. Let us play later! |
 | `tap_the` | (not used) (-) | (not used) (-) | Tap the |

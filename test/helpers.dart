@@ -5,25 +5,37 @@ import 'package:bolo/core/audio/sound_service.dart';
 import 'package:bolo/core/audio/voice_service.dart';
 import 'package:bolo/core/services.dart';
 import 'package:bolo/core/storage/key_value_store.dart';
+import 'package:bolo/features/daily/daily_cubit.dart';
+import 'package:bolo/features/daily/play_timer.dart';
 import 'package:bolo/features/progress/progress_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class Harness {
-  Harness({MemoryStore? store, this.seed = 7}) : store = store ?? MemoryStore(), voice = FakeVoiceService(), sound = FakeSoundService();
+  /// [giftOpened] skips today's gift overlay so tests can reach Home.
+  Harness({MemoryStore? store, this.seed = 7, bool giftOpened = true, DateTime Function()? clock})
+    : store = store ?? MemoryStore(),
+      voice = FakeVoiceService(),
+      sound = FakeSoundService(),
+      clock = clock ?? DateTime.now {
+    if (giftOpened) this.store.values['daily.gift'] = dayKey(this.clock());
+  }
 
   final MemoryStore store;
   final FakeVoiceService voice;
   final FakeSoundService sound;
   final int seed;
-  late final BoloServices services = BoloServices(voice: voice, sound: sound, store: store);
-  late final ProgressCubit progress = ProgressCubit(store, random: Random(seed));
+  final DateTime Function() clock;
+  late final PlayTimer timer = PlayTimer(clock: clock);
+  late final BoloServices services = BoloServices(voice: voice, sound: sound, store: store, timer: timer);
+  late final ProgressCubit progress = ProgressCubit(store, random: Random(seed), clock: clock);
+  late final DailyCubit daily = DailyCubit(store, clock: clock);
 
   Future<void> pump(WidgetTester tester, {Widget? home}) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(BoloApp(services: services, progress: progress, home: home));
+    await tester.pumpWidget(BoloApp(services: services, progress: progress, daily: daily, home: home));
     await tester.pump();
   }
 }

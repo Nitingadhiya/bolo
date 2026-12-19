@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/audio/sound_service.dart';
 import '../../core/l10n/content.dart';
@@ -7,6 +8,7 @@ import '../../core/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/mithu.dart';
 import '../../core/widgets/squishy.dart';
+import '../daily/daily_cubit.dart';
 import '../progress/progress_cubit.dart';
 import 'sticker_book_screen.dart';
 
@@ -32,7 +34,7 @@ class _RewardScreenState extends State<RewardScreen> {
       if (!mounted) return;
       final lang = context.language;
       context.services.sound.play(Sfx.fanfare);
-      context.say([praises.first.of(lang), newSticker.of(lang), _sticker.name.of(lang)]);
+      context.say([praises.first.of(lang), newSticker.of(lang), _sticker.name.of(lang), if (widget.result.newHat != null) newHat.of(lang)]);
     });
   }
 
@@ -95,6 +97,35 @@ class _RewardScreenState extends State<RewardScreen> {
                       textAlign: TextAlign.center,
                       style: bolo(20, color: const Color(0xFF6B5320)),
                     ),
+                    if (widget.result.newHat != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: Squishy(
+                          key: const ValueKey('wear-hat'),
+                          label: 'A new hat for Mithu: ${hats[widget.result.newHat!].name}. Wear it',
+                          onTap: () => context.read<DailyCubit>().wearHat(widget.result.newHat!),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(8, 6, 16, 6),
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Mithu(size: 56, hat: widget.result.newHat),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(newHat.of(lang).text, style: bolo(20, weight: FontWeight.w900)),
+                                      Text('Tap to put it on Mithu', maxLines: 2, style: bolo(13, color: BoloColors.inkSoft)),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     if (widget.result.newLevel > widget.result.oldLevel)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),

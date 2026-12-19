@@ -12,14 +12,29 @@ needed. This repository holds the proof of concept (PoC) described in the *Bolo 
 | Color Splash | "લાલ ફુગ્ગો દબાવો" (tap the red balloon). Level 1: 2 balloons from 4 colours; level 2: 3 from 6; level 3: 4 from 8 |
 | Shape Sorter | Drag each shape to its home, or tap the shape then its home. A new board slides in until 5 shapes are placed. Levels add the triangle, then the star |
 | Count the Fruits | Tap each mango or banana and Mithu counts aloud, then pick the number. Buttons show dots under each digit. Level 1: 1-3, level 2: 1-5, level 3: 1-10 |
+| Word Hunt | "સૂરજ ક્યાં છે?" (where is the sun?): find the picture of the spoken word among 24 everyday words. A wrong pick says its own name, so every tap teaches a word |
+| Memory Match | Turn two cards to find pairs; each card says its word as it turns. Level 1: 3 pairs, level 2: 4, level 3: 6 |
 | Every round | 5 tasks with progress dots, a button to hear the task again, chime and praise for a right answer, wobble and "try again" for a wrong one, a gentle hint after 8 seconds with no tap, a big play button to start, Mithu reacting throughout |
 | Levels | 0 or 1 mistakes in a round moves the game up a level; 5 or more moves it down |
 | Rewards | A new sticker after every round, picked at random from those not yet earned; a 24-slot sticker book; repeat stickers once all 24 are earned |
+| Mithu's tree | Every finished round grows a mango on Mithu's tree; every 5 rounds unlocks a hat for Mithu (party hat, crown, flower, cap, pagdi, sunglasses), worn everywhere in the app |
+| Daily gift | The first visit each day opens a gift: a bonus sticker and the word of the day. A week strip on Home shows the days played, with no streak to lose |
+| Play limit | Parents choose a limit (no limit, 10, 15, 20 or 30 minutes; 20 by default). Then Mithu gets sleepy and suggests a break; a grown-up can hold to keep playing |
 | Parent gate | Press and hold the lock for 3 seconds |
-| Parent area | Language (Gujarati, Hindi or English), a 7-day report of words practised with a "share with Nani and Dada" copy button, levels per game, sound switch (music and effects only, the voice stays on), Family Pass, fun-test answers, reset progress |
+| Parent area | Language (Gujarati, Hindi or English), play limit and days played this week, a 7-day report of words practised with a "share with Nani and Dada" copy button, levels per game, sound switch (music and effects only, the voice stays on), Family Pass, fun-test answers, reset progress |
 | Family Pass | The offer screen. No payment is taken in the PoC: the button asks the parent "Would you pay for this?" and keeps the answer on the device |
 
 Everything works offline. There are no ads, no analytics and no network calls.
+
+## Why children come back
+
+Engagement is built for young children and their parents, without pressure tricks:
+
+- **Something new every day:** the daily gift and word of the day.
+- **A goal that always moves forward:** Mithu's tree and hats; stickers to collect.
+- **Variety:** five games, with levels that adapt after every round.
+- **No guilt:** missing a day costs nothing; there are no lost streaks, timers or ads.
+- **Parent trust:** the play limit and the weekly words report give parents a reason to keep the app.
 
 ## Voice
 
@@ -65,12 +80,12 @@ lib/
     theme/        Calm playroom colours and type
     widgets/      squishy buttons, Mithu, the shared round frame
   features/
-    home/  progress/  settings/  stickers/  parent/
+    home/  daily/ (gift, tree, break, play timer)  progress/  settings/  stickers/  parent/
   games/
     mini_game.dart        shared game definition
     round_controller.dart the 5-task round loop, hints and Mithu's mood
     game_registry.dart    list of games
-    color_splash/  shape_sorter/  count_fruits/   logic + screen per game
+    color_splash/  shape_sorter/  count_fruits/  word_hunt/  memory_match/   logic + screen per game
 assets/
   fonts/    Nunito, Baloo Bhai 2 (Gujarati), Baloo 2 (Hindi), with their OFL licences
   sounds/   synthesised effects (regenerate: python3 tool/make_sounds.py)

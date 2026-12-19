@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/hold_button.dart';
 import 'family_pass_screen.dart';
 import 'parent_area_screen.dart';
 
@@ -20,29 +21,13 @@ class ParentGateScreen extends StatefulWidget {
   State<ParentGateScreen> createState() => _ParentGateScreenState();
 }
 
-class _ParentGateScreenState extends State<ParentGateScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _hold = AnimationController(vsync: this, duration: widget.holdTime)
-    ..addStatusListener((status) {
-      if (status == AnimationStatus.completed) _open();
-    });
+class _ParentGateScreenState extends State<ParentGateScreen> {
+  double _progress = 0;
 
   void _open() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => widget.next == GateTarget.parentArea ? const ParentAreaScreen() : const FamilyPassScreen()),
     );
-  }
-
-  void _release() {
-    if (_hold.status != AnimationStatus.completed) {
-      _hold.stop();
-      _hold.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _hold.dispose();
-    super.dispose();
   }
 
   @override
@@ -82,45 +67,26 @@ class _ParentGateScreenState extends State<ParentGateScreen> with SingleTickerPr
               ),
               const SizedBox(height: 32),
               Center(
-                child: Semantics(
-                  button: true,
+                child: HoldButton(
+                  key: const ValueKey('gate-lock'),
                   label: 'Press and hold for 3 seconds',
-                  // Raw pointer events: a gesture recognizer would cancel the
-                  // hold when it turns into a long press.
-                  child: Listener(
-                    key: const ValueKey('gate-lock'),
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: (_) => _hold.forward(from: 0),
-                    onPointerUp: (_) => _release(),
-                    onPointerCancel: (_) => _release(),
-                    child: AnimatedBuilder(
-                      animation: _hold,
-                      builder: (context, _) => CustomPaint(
-                        painter: _RingPainter(_hold.value),
-                        child: SizedBox.square(
-                          dimension: 220,
-                          child: Center(
-                            child: Container(
-                              width: 150,
-                              height: 150,
-                              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                              child: const Icon(Icons.lock_rounded, size: 56, color: BoloColors.ink),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  duration: widget.holdTime,
+                  onComplete: _open,
+                  builder: (context, progress) {
+                    if (progress != _progress) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) setState(() => _progress = progress);
+                      });
+                    }
+                    return HoldRing(progress: progress, icon: Icons.lock_rounded);
+                  },
                 ),
               ),
               const SizedBox(height: 24),
-              AnimatedBuilder(
-                animation: _hold,
-                builder: (context, _) => Text(
-                  _hold.value == 0 ? 'Hold the lock' : 'Keep holding… ${(3 - _hold.value * 3).ceil()}',
-                  textAlign: TextAlign.center,
-                  style: bolo(16, color: BoloColors.yellow),
-                ),
+              Text(
+                _progress == 0 ? 'Hold the lock' : 'Keep holding… ${(3 - _progress * 3).ceil()}',
+                textAlign: TextAlign.center,
+                style: bolo(16, color: BoloColors.yellow),
               ),
               const Spacer(),
               Text(
@@ -136,10 +102,36 @@ class _ParentGateScreenState extends State<ParentGateScreen> with SingleTickerPr
   }
 }
 
+/// A white disc with an icon, ringed by a yellow arc that fills as you hold.
+class HoldRing extends StatelessWidget {
+  const HoldRing({super.key, required this.progress, required this.icon, this.track = const Color(0xFF34415F)});
+
+  final double progress;
+  final IconData icon;
+  final Color track;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _RingPainter(progress, track),
+    child: SizedBox.square(
+      dimension: 220,
+      child: Center(
+        child: Container(
+          width: 150,
+          height: 150,
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: Icon(icon, size: 56, color: BoloColors.ink),
+        ),
+      ),
+    ),
+  );
+}
+
 class _RingPainter extends CustomPainter {
-  const _RingPainter(this.value);
+  const _RingPainter(this.value, this.track);
 
   final double value;
+  final Color track;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -152,7 +144,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 14
-        ..color = const Color(0xFF34415F),
+        ..color = track,
     );
     if (value > 0) {
       canvas.drawArc(
@@ -170,5 +162,5 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.value != value;
+  bool shouldRepaint(_RingPainter old) => old.value != value || old.track != track;
 }

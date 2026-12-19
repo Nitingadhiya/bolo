@@ -7,6 +7,7 @@ import '../../core/l10n/language.dart';
 import '../../core/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../games/game_registry.dart';
+import '../daily/daily_cubit.dart';
 import '../progress/progress_cubit.dart';
 import '../settings/settings_cubit.dart';
 import 'family_pass_screen.dart';
@@ -21,6 +22,7 @@ Say? wordFor(String key, AppLanguage lang) {
     'shape' => shapeNames.entries.where((e) => e.key.name == id).firstOrNull?.value.of(lang),
     'num' => int.tryParse(id) == null ? null : numberNames[int.parse(id).clamp(0, 10)].of(lang),
     'fruit' => fruitNames.entries.where((e) => e.key.name == id).firstOrNull?.value.of(lang),
+    'word' => stickers.where((s) => s.id == id).firstOrNull?.name.of(lang),
     _ => null,
   };
 }
@@ -39,6 +41,8 @@ class ParentAreaScreen extends StatelessWidget {
     final words = <String>{for (final r in week) ...r.words}.toList();
     final shown = words.map((w) => wordFor(w, lang)).whereType<Say>().toList();
     final survey = context.services.survey.counts;
+    final daily = context.watch<DailyCubit>();
+    final daysPlayed = daily.state.daysThisWeek(daily.now);
 
     return Scaffold(
       backgroundColor: BoloColors.parentRoom,
@@ -240,6 +244,37 @@ class ParentAreaScreen extends StatelessWidget {
                     style: bolo(13, weight: FontWeight.w700, color: BoloColors.inkSoft),
                   ),
                 ),
+              ),
+            ],
+          ),
+          _Card(
+            children: [
+              _label('Play time'),
+              const SizedBox(height: 6),
+              Text('Played on $daysPlayed of 7 days this week', style: bolo(16)),
+              const SizedBox(height: 10),
+              Text(
+                'Mithu suggests a break after',
+                style: bolo(14, weight: FontWeight.w700, color: BoloColors.inkSoft),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final m in SettingsState.limitChoices)
+                    ChoiceChip(
+                      key: ValueKey('limit-$m'),
+                      label: Text(
+                        m == 0 ? 'No limit' : '$m min',
+                        style: bolo(14, color: m == settings.playLimitMinutes ? Colors.white : BoloColors.ink),
+                      ),
+                      selected: m == settings.playLimitMinutes,
+                      selectedColor: BoloColors.ink,
+                      showCheckmark: false,
+                      onSelected: (_) => context.read<SettingsCubit>().setPlayLimit(m),
+                    ),
+                ],
               ),
             ],
           ),

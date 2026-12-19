@@ -34,7 +34,7 @@ class RoundRecord extends Equatable {
 
 /// What finishing a round changed.
 class RoundResult extends Equatable {
-  const RoundResult({required this.stickerIndex, required this.isRepeat, required this.oldLevel, required this.newLevel});
+  const RoundResult({required this.stickerIndex, required this.isRepeat, required this.oldLevel, required this.newLevel, this.newHat});
 
   final int stickerIndex;
 
@@ -43,12 +43,15 @@ class RoundResult extends Equatable {
   final int oldLevel;
   final int newLevel;
 
+  /// Index into `hats` when this round unlocked a hat for Mithu.
+  final int? newHat;
+
   @override
-  List<Object?> get props => [stickerIndex, isRepeat, oldLevel, newLevel];
+  List<Object?> get props => [stickerIndex, isRepeat, oldLevel, newLevel, newHat];
 }
 
 class ProgressState extends Equatable {
-  const ProgressState({this.levels = const {}, this.earned = const [], this.history = const []});
+  const ProgressState({this.levels = const {}, this.earned = const [], this.history = const [], this.totalRounds = 0});
 
   /// Level 1 to 3 per game id (FR-9).
   final Map<String, int> levels;
@@ -57,17 +60,30 @@ class ProgressState extends Equatable {
   final List<int> earned;
   final List<RoundRecord> history;
 
+  /// Every round ever finished; grows Mithu's tree and unlocks hats.
+  final int totalRounds;
+
+  /// Hats unlocked so far: one per [roundsPerHat] rounds.
+  int get hatsUnlocked => (totalRounds ~/ roundsPerHat).clamp(0, hats.length);
+
+  /// Rounds still to play for the next hat, or 0 when all are unlocked.
+  int get roundsToNextHat => hatsUnlocked >= hats.length ? 0 : roundsPerHat - totalRounds % roundsPerHat;
+
   int levelOf(String gameId) => levels[gameId] ?? 1;
   int? get newest => earned.isEmpty ? null : earned.last;
   Set<int> get earnedSet => earned.toSet();
 
   List<RoundRecord> lastWeek(DateTime now) => history.where((r) => now.difference(r.at).inDays < 7).toList();
 
-  ProgressState copyWith({Map<String, int>? levels, List<int>? earned, List<RoundRecord>? history}) =>
-      ProgressState(levels: levels ?? this.levels, earned: earned ?? this.earned, history: history ?? this.history);
+  ProgressState copyWith({Map<String, int>? levels, List<int>? earned, List<RoundRecord>? history, int? totalRounds}) => ProgressState(
+    levels: levels ?? this.levels,
+    earned: earned ?? this.earned,
+    history: history ?? this.history,
+    totalRounds: totalRounds ?? this.totalRounds,
+  );
 
   @override
-  List<Object?> get props => [levels, earned, history];
+  List<Object?> get props => [levels, earned, history, totalRounds];
 }
 
 class ProgressCubit extends Cubit<ProgressState> {
@@ -80,6 +96,7 @@ class ProgressCubit extends Cubit<ProgressState> {
   static const _levelsKey = 'progress.levels';
   static const _earnedKey = 'progress.earned';
   static const _historyKey = 'progress.history';
+  static const _roundsKey = 'progress.rounds';
   static const _historyCap = 300;
 
   final KeyValueStore _store;
@@ -96,7 +113,8 @@ class ProgressCubit extends Cubit<ProgressState> {
     final earned = rawEarned is List ? rawEarned.cast<int>().where((i) => i >= 0 && i < stickers.length).toList() : <int>[];
     final rawHistory = store.read(_historyKey);
     final history = rawHistory is List ? rawHistory.whereType<Map>().map(RoundRecord.fromJson).toList() : <RoundRecord>[];
-    return ProgressState(levels: levels, earned: earned, history: history);
+    final rounds = store.read(_roundsKey);
+    return ProgressState(levels: levels, earned: earned, history: history, totalRounds: rounds is int ? rounds : history.length);
   }
 
   /// FR-10: 0 or 1 mistakes moves up one level; 5 or more moves down one.
@@ -116,22 +134,40 @@ class ProgressCubit extends Cubit<ProgressState> {
   }) async {
     final oldLevel = state.levelOf(gameId);
     final newLevel = nextLevel(oldLevel, mistakes);
+    final (sticker, isRepeat, earned) = _pickSticker();
+    final record = RoundRecord(gameId: gameId, at: _clock(), mistakes: mistakes, seconds: seconds, words: words);
+    var history = [...state.history, record];
+    if (history.length > _historyCap) history = history.sublist(history.length - _historyCap);
+    final hatsBefore = state.hatsUnlocked;
 
+    emit(state.copyWith(levels: {...state.levels, gameId: newLevel}, earned: earned, history: history, totalRounds: state.totalRounds + 1));
+    await _save();
+    return RoundResult(
+      stickerIndex: sticker,
+      isRepeat: isRepeat,
+      oldLevel: oldLevel,
+      newLevel: newLevel,
+      newHat: state.hatsUnlocked > hatsBefore ? state.hatsUnlocked - 1 : null,
+    );
+  }
+
+  /// The daily gift: one bonus sticker, chosen like a round's sticker.
+  Future<int> awardBonusSticker() async {
+    final (sticker, _, earned) = _pickSticker();
+    emit(state.copyWith(earned: earned));
+    await _save();
+    return sticker;
+  }
+
+  (int, bool, List<int>) _pickSticker() {
     final remaining = [
       for (var i = 0; i < stickers.length; i++)
         if (!state.earnedSet.contains(i)) i,
     ];
     final isRepeat = remaining.isEmpty;
     final sticker = isRepeat ? _random.nextInt(stickers.length) : remaining[_random.nextInt(remaining.length)];
-
     final earned = isRepeat ? [...state.earned.where((i) => i != sticker), sticker] : [...state.earned, sticker];
-    final record = RoundRecord(gameId: gameId, at: _clock(), mistakes: mistakes, seconds: seconds, words: words);
-    var history = [...state.history, record];
-    if (history.length > _historyCap) history = history.sublist(history.length - _historyCap);
-
-    emit(state.copyWith(levels: {...state.levels, gameId: newLevel}, earned: earned, history: history));
-    await _save();
-    return RoundResult(stickerIndex: sticker, isRepeat: isRepeat, oldLevel: oldLevel, newLevel: newLevel);
+    return (sticker, isRepeat, earned);
   }
 
   /// Reset from the parent area (FR-15).
@@ -144,6 +180,7 @@ class ProgressCubit extends Cubit<ProgressState> {
     await _store.write(_levelsKey, state.levels);
     await _store.write(_earnedKey, state.earned);
     await _store.write(_historyKey, state.history.map((r) => r.toJson()).toList());
+    await _store.write(_roundsKey, state.totalRounds);
   }
 }
 

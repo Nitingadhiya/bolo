@@ -5,8 +5,10 @@ import '../core/l10n/language.dart';
 import '../core/painters/game_painters.dart';
 import 'color_splash/color_splash_screen.dart';
 import 'count_fruits/count_fruits_screen.dart';
+import 'memory_match/memory_match_screen.dart';
 import 'mini_game.dart';
 import 'shape_sorter/shape_sorter_screen.dart';
+import 'word_hunt/word_hunt_screen.dart';
 
 /// The games on the home screen, in order. To add a game, add its folder
 /// under games/ and one entry here.
@@ -81,7 +83,45 @@ final List<MiniGame> gameRegistry = [
     ),
     builder: (_) => const CountFruitsScreen(),
   ),
+  MiniGame(
+    id: wordHuntId,
+    title: 'Word Hunt',
+    skill: const Phrase(gu: Say('શબ્દો', 'shabdo'), hi: Say('शब्द', 'shabd'), en: Say('Words', 'Words')),
+    tileColor: const Color(0xFFFFEFC2),
+    tileEdge: const Color(0xFFF1D995),
+    tileInk: const Color(0xFF7A5200),
+    art: () => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(stickers[0].icon, color: Color(stickers[0].argb), size: 46),
+        Icon(stickers[5].icon, color: Color(stickers[5].argb), size: 46),
+      ],
+    ),
+    builder: (_) => const WordHuntScreen(),
+  ),
+  MiniGame(
+    id: memoryMatchId,
+    title: 'Memory Match',
+    skill: const Phrase(gu: Say('જોડી', 'jodi'), hi: Say('जोड़ी', 'jodi'), en: Say('Pairs', 'Pairs')),
+    tileColor: const Color(0xFFE9E1FF),
+    tileEdge: const Color(0xFFD0C2F5),
+    tileInk: const Color(0xFF5B3A99),
+    art: () => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final up in [true, false])
+          Container(
+            width: 40,
+            height: 52,
+            margin: const EdgeInsets.all(3),
+            decoration: BoxDecoration(color: up ? Colors.white : const Color(0xFFB57BF2), borderRadius: BorderRadius.circular(10)),
+            child: Icon(up ? stickers[1].icon : Icons.question_mark_rounded, color: up ? Color(stickers[1].argb) : Colors.white, size: 26),
+          ),
+      ],
+    ),
+    builder: (_) => const MemoryMatchScreen(),
+  ),
 ];
 
 /// How many games the full Family Pass adds (12 in the game plan).
-const lockedGameCount = 9;
+const lockedGameCount = 7;
