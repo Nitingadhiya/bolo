@@ -8,12 +8,15 @@ needed. This repository holds the proof of concept (PoC) described in the *Bolo 
 
 | Area | What it does |
 | --- | --- |
-| Home | Mithu (tap him to say hello), three big game tiles, a locked "9 more games · Family Pass" tile, the sticker book and a small parent button |
+| Home | Mithu (tap him to say hello), eight game tiles, a locked "4 more games · Family Pass" tile, the sticker book and a small parent button |
 | Color Splash | "લાલ ફુગ્ગો દબાવો" (tap the red balloon). Level 1: 2 balloons from 4 colours; level 2: 3 from 6; level 3: 4 from 8 |
 | Shape Sorter | Drag each shape to its home, or tap the shape then its home. A new board slides in until 5 shapes are placed. Levels add the triangle, then the star |
 | Count the Fruits | Tap each mango or banana and Mithu counts aloud, then pick the number. Buttons show dots under each digit. Level 1: 1-3, level 2: 1-5, level 3: 1-10 |
 | Word Hunt | "સૂરજ ક્યાં છે?" (where is the sun?): find the picture of the spoken word among 24 everyday words. A wrong pick says its own name, so every tap teaches a word |
 | Memory Match | Turn two cards to find pairs; each card says its word as it turns. Level 1: 3 pairs, level 2: 4, level 3: 6 |
+| Letter Match | Draw a line from each letter to the picture that starts with it (ક → કેરી), or tap the letter then the picture. Letters follow the chosen language. Level 1: 2 pairs a board, level 2: 3, level 3: 4 |
+| Odd One Out | "કયું અલગ છે?" (which one is different?). Level 1: 3 pictures, level 2: 4, level 3: the same picture in a different colour |
+| Sort the Baskets | Drag each toy into the basket of its colour, or tap the toy then the basket. Level 1: 2 baskets, 4 toys; level 2: 6 toys; level 3: 3 baskets |
 | Every round | 5 tasks with progress dots, a button to hear the task again, chime and praise for a right answer, wobble and "try again" for a wrong one, a gentle hint after 8 seconds with no tap, a big play button to start, Mithu reacting throughout |
 | Levels | 0 or 1 mistakes in a round moves the game up a level; 5 or more moves it down |
 | Rewards | A new sticker after every round, picked at random from those not yet earned; a 24-slot sticker book; repeat stickers once all 24 are earned |
@@ -32,7 +35,7 @@ Engagement is built for young children and their parents, without pressure trick
 
 - **Something new every day:** the daily gift and word of the day.
 - **A goal that always moves forward:** Mithu's tree and hats; stickers to collect.
-- **Variety:** five games, with levels that adapt after every round.
+- **Variety:** eight games, with levels that adapt after every round.
 - **No guilt:** missing a day costs nothing; there are no lost streaks, timers or ads.
 - **Parent trust:** the play limit and the weekly words report give parents a reason to keep the app.
 
@@ -85,7 +88,8 @@ lib/
     mini_game.dart        shared game definition
     round_controller.dart the 5-task round loop, hints and Mithu's mood
     game_registry.dart    list of games
-    color_splash/  shape_sorter/  count_fruits/  word_hunt/  memory_match/   logic + screen per game
+    color_splash/  shape_sorter/  count_fruits/  word_hunt/  memory_match/
+    letter_match/  odd_one_out/  sort_baskets/      logic + screen per game
 assets/
   fonts/    Nunito, Baloo Bhai 2 (Gujarati), Baloo 2 (Hindi), with their OFL licences
   sounds/   synthesised effects (regenerate: python3 tool/make_sounds.py)

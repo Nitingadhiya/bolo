@@ -490,3 +490,35 @@ StickerDef wordOfTheDay(DateTime day) {
   final days = DateTime.utc(day.year, day.month, day.day).difference(DateTime.utc(2026, 1, 1)).inDays;
   return stickers[days % stickers.length];
 }
+
+// ---------------------------------------------------------------------------
+// Letter Match, Odd One Out and Sort the Baskets.
+
+const matchLetters = Phrase(
+  gu: Say('અક્ષરને ચિત્ર સાથે જોડો', 'Akshar ne chitra saathe jodo', clip: 'match_letters'),
+  hi: Say('अक्षर को चित्र से मिलाओ', 'Akshar ko chitra se milaao', clip: 'match_letters'),
+  en: Say('Match each letter to a picture', 'Match each letter to a picture', clip: 'match_letters'),
+);
+
+const whichIsDifferent = Phrase(
+  gu: Say('કયું અલગ છે?', 'Kayu alag chhe?', clip: 'which_different'),
+  hi: Say('कौन सा अलग है?', 'Kaun sa alag hai?', clip: 'which_different'),
+  en: Say('Which one is different?', 'Which one is different?', clip: 'which_different'),
+);
+
+const sortByColour = Phrase(
+  gu: Say('દરેક રમકડું એ જ રંગની ટોપલીમાં મૂકો', 'Darek ramakdu e j rang ni topli ma mooko', clip: 'sort_colour'),
+  hi: Say('हर खिलौना उसी रंग की टोकरी में रखो', 'Har khilauna usi rang ki tokri mein rakho', clip: 'sort_colour'),
+  en: Say('Put each toy in the basket of the same colour', 'Put each toy in the basket of the same colour', clip: 'sort_colour'),
+);
+
+/// The first letter of a word as children learn it: the first consonant or
+/// vowel in Gujarati and Hindi (vowel signs dropped), the capital in English.
+String firstLetter(Say word, AppLanguage lang) {
+  final first = String.fromCharCode(word.text.runes.first);
+  return lang == AppLanguage.english ? first.toUpperCase() : first;
+}
+
+/// How the first letter is read aloud in Latin letters, for text-to-speech
+/// without a Gujarati or Hindi voice.
+String firstLetterLatin(Say word) => word.latin.substring(0, 1).toUpperCase();

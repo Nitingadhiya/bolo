@@ -5,9 +5,12 @@ import '../core/l10n/language.dart';
 import '../core/painters/game_painters.dart';
 import 'color_splash/color_splash_screen.dart';
 import 'count_fruits/count_fruits_screen.dart';
+import 'letter_match/letter_match_screen.dart';
 import 'memory_match/memory_match_screen.dart';
+import 'odd_one_out/odd_one_out_screen.dart';
 import 'mini_game.dart';
 import 'shape_sorter/shape_sorter_screen.dart';
+import 'sort_baskets/sort_baskets_screen.dart';
 import 'word_hunt/word_hunt_screen.dart';
 
 /// The games on the home screen, in order. To add a game, add its folder
@@ -100,6 +103,32 @@ final List<MiniGame> gameRegistry = [
     builder: (_) => const WordHuntScreen(),
   ),
   MiniGame(
+    id: letterMatchId,
+    title: 'Letter Match',
+    skill: const Phrase(gu: Say('અક્ષર', 'akshar'), hi: Say('अक्षर', 'akshar'), en: Say('Letters', 'Letters')),
+    tileColor: const Color(0xFFD9ECFF),
+    tileEdge: const Color(0xFFB7D3F2),
+    tileInk: const Color(0xFF1F4FAA),
+    art: () => SizedBox(
+      width: 110,
+      height: 64,
+      child: CustomPaint(
+        painter: _TileLinePainter(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'ક',
+              style: TextStyle(fontFamily: 'BalooBhai2', fontSize: 40, fontWeight: FontWeight.w800, color: Color(0xFFE5484D)),
+            ),
+            Icon(stickers[14].icon, color: Color(stickers[14].argb), size: 40),
+          ],
+        ),
+      ),
+    ),
+    builder: (_) => const LetterMatchScreen(),
+  ),
+  MiniGame(
     id: memoryMatchId,
     title: 'Memory Match',
     skill: const Phrase(gu: Say('જોડી', 'jodi'), hi: Say('जोड़ी', 'jodi'), en: Say('Pairs', 'Pairs')),
@@ -121,7 +150,55 @@ final List<MiniGame> gameRegistry = [
     ),
     builder: (_) => const MemoryMatchScreen(),
   ),
+  MiniGame(
+    id: oddOneOutId,
+    title: 'Odd One Out',
+    skill: const Phrase(gu: Say('અલગ', 'alag'), hi: Say('अलग', 'alag'), en: Say('Different', 'Different')),
+    tileColor: const Color(0xFFFFE9C9),
+    tileEdge: const Color(0xFFF2D3A2),
+    tileInk: const Color(0xFF8A4B00),
+    art: () => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final i in [1, 1, 4]) Icon(stickers[i].icon, color: Color(stickers[i].argb), size: 36),
+      ],
+    ),
+    builder: (_) => const OddOneOutScreen(),
+  ),
+  MiniGame(
+    id: sortBasketsId,
+    title: 'Sort the Baskets',
+    skill: const Phrase(gu: Say('ગોઠવો', 'gothvo'), hi: Say('छाँटो', 'chhaanto'), en: Say('Sorting', 'Sorting')),
+    tileColor: const Color(0xFFDDF3D8),
+    tileEdge: const Color(0xFFBEE2B6),
+    tileInk: const Color(0xFF2F6B2A),
+    art: () => Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        const Icon(Icons.toys_rounded, color: Color(0xFFF2545B), size: 34),
+        for (final c in [gameColors[0], gameColors[1]])
+          SizedBox(width: 44, height: 44, child: CustomPaint(painter: BasketPainter(Color(c.argb), Color(c.dark)))),
+      ],
+    ),
+    builder: (_) => const SortBasketsScreen(),
+  ),
 ];
 
 /// How many games the full Family Pass adds (12 in the game plan).
-const lockedGameCount = 7;
+const lockedGameCount = 12 - 8;
+
+class _TileLinePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawLine(
+    Offset(size.width * .3, size.height * .5),
+    Offset(size.width * .66, size.height * .5),
+    Paint()
+      ..color = const Color(0xFF1F2A44)
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round,
+  );
+
+  @override
+  bool shouldRepaint(_TileLinePainter old) => false;
+}

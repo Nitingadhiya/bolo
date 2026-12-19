@@ -4,6 +4,7 @@ import '../../core/painters/mithu_painter.dart';
 import '../../core/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/mithu.dart';
+import '../../games/game_registry.dart';
 
 enum Plan { yearly, monthly, lifetime }
 
@@ -31,8 +32,8 @@ class _FamilyPassScreenState extends State<FamilyPassScreen> {
     });
   }
 
-  static const _benefits = [
-    'All 12 games (9 more to unlock)',
+  static final _benefits = [
+    'All 12 games ($lockedGameCount more to unlock)',
     'Gujarati, Hindi and English',
     'New festival pack every month',
     'Weekly progress report for you',

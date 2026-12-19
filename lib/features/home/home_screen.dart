@@ -231,18 +231,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
                   Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        const gap = 12.0;
-                        final rows = (tiles.length / 2).ceil();
-                        final w = (box.maxWidth - gap) / 2;
-                        final h = (box.maxHeight - gap * (rows - 1)) / rows;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [for (final t in tiles) SizedBox(width: w, height: h, child: t)],
-                        );
-                      },
+                    child: GridView.count(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.12,
+                      padding: const EdgeInsets.only(bottom: 6, top: 2),
+                      children: tiles,
                     ),
                   ),
                   const SizedBox(height: 12),

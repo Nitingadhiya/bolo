@@ -216,7 +216,7 @@ class ParentAreaScreen extends StatelessWidget {
                             style: bolo(18, weight: FontWeight.w900, color: Colors.white),
                           ),
                           Text(
-                            '12 games, Gujarati and Hindi, festival packs, no ads',
+                            'All 12 games, Gujarati and Hindi, festival packs, no ads',
                             style: bolo(14, weight: FontWeight.w700, color: const Color(0xFFC8D2E6)),
                           ),
                         ],

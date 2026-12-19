@@ -54,4 +54,7 @@ A native speaker should check every Gujarati and Hindi line before recording.
 | `gift` | તમારા માટે ભેટ! (Tamaara maate bhet!) | तुम्हारे लिए तोहफ़ा! (Tumhaare liye tohfa!) | A gift for you! |
 | `new_hat` | નવી ટોપી! (Navi topi!) | नई टोपी! (Nayi topi!) | A new hat! |
 | `sleepy` | મીઠુને ઊંઘ આવે છે. પછી રમીએ! (Mithu ne ungh aave chhe. Pachhi ramiye!) | मिट्ठू को नींद आ रही है। बाद में खेलेंगे! (Mitthu ko neend aa rahi hai. Baad mein khelenge!) | Mithu is sleepy. Let us play later! |
+| `match_letters` | અક્ષરને ચિત્ર સાથે જોડો (Akshar ne chitra saathe jodo) | अक्षर को चित्र से मिलाओ (Akshar ko chitra se milaao) | Match each letter to a picture |
+| `which_different` | કયું અલગ છે? (Kayu alag chhe?) | कौन सा अलग है? (Kaun sa alag hai?) | Which one is different? |
+| `sort_colour` | દરેક રમકડું એ જ રંગની ટોપલીમાં મૂકો (Darek ramakdu e j rang ni topli ma mooko) | हर खिलौना उसी रंग की टोकरी में रखो (Har khilauna usi rang ki tokri mein rakho) | Put each toy in the basket of the same colour |
 | `tap_the` | (not used) (-) | (not used) (-) | Tap the |

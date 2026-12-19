@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 
 void main() {
-  testWidgets('home shows the 5 games, the Family Pass tile and stickers (FR-2)', (tester) async {
+  testWidgets('home shows the 8 games, the Family Pass tile and stickers (FR-2)', (tester) async {
     final h = Harness();
     await h.pump(tester);
     expect(find.text('Bolo'), findsOneWidget);
@@ -23,11 +23,13 @@ void main() {
     expect(find.text('Shape Sorter'), findsOneWidget);
     expect(find.text('Count the Fruits'), findsOneWidget);
     expect(find.text('Word Hunt'), findsOneWidget);
-    expect(find.text('Memory Match'), findsOneWidget);
-    expect(find.text('7 more games'), findsOneWidget);
-    expect(find.text('0 / 24'), findsOneWidget);
     // Gujarati by default.
     expect(find.text('રંગ'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('4 more games'), 200);
+    expect(find.text('Letter Match'), findsOneWidget);
+    expect(find.text('Sort the Baskets'), findsOneWidget);
+    expect(find.text('4 more games'), findsOneWidget);
+    expect(find.text('0 / 24'), findsOneWidget);
   });
 
   testWidgets('tapping a tile speaks its skill and opens the game (FR-3)', (tester) async {
@@ -174,13 +176,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.store.read('settings.language'), 'hi');
 
-    await tester.ensureVisible(find.byType(Switch));
+    await tester.scrollUntilVisible(find.byType(Switch), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(h.sound.enabled, isFalse);
 
-    await tester.ensureVisible(find.text('Bolo Family Pass'));
+    await tester.scrollUntilVisible(find.text('Bolo Family Pass'), -200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bolo Family Pass'));
     await tester.pumpAndSettle();
